@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShieldNet Lite - Scam Detector</title>
+  <link rel="stylesheet" href="scam.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-shield-alt"></i> ShieldNet Lite
+    </div>
+    <div class="nav-links">
+      <span id="scanCount">🔍 Scans: 0</span>
+      <span id="scamCount">🚨 Scams Caught: 0</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>🔐 Scam Detector</h1>
+    <p>Protecting M-Pesa & Airtel Money Users in Kenya 🇰🇪</p>
+  </div>
+
+  <div class="container">
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <i class="fas fa-search"></i>
+        <h3 id="statScans">0</h3>
+        <p>Total Scans</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-skull-crossbones"></i>
+        <h3 id="statScams">0</h3>
+        <p>Scams Caught</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-check-circle"></i>
+        <h3 id="statSafe">0</h3>
+        <p>Safe Messages</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-percent"></i>
+        <h3 id="statRate">0%</h3>
+        <p>Scam Rate</p>
+      </div>
+    </div>
+
+    <!-- INPUT CARD -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-envelope-open-text"></i>
+        <h2>Analyze Message</h2>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-comment-alt"></i> Suspicious Message</label>
+        <textarea id="inputText" 
+          placeholder="Paste your suspicious SMS, WhatsApp or call script here..."></textarea>
+        <div class="char-count"><span id="charCount">0</span> characters</div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label><i class="fas fa-phone"></i> Phone Number (optional)</label>
+          <input type="text" id="phoneNumber" placeholder="e.g. +254712345678"/>
+        </div>
+        <div class="form-group half">
+          <label><i class="fas fa-network-wired"></i> Network</label>
+          <select id="networkSelect">
+            <option value="all">🌐 All Networks</option>
+            <option value="mpesa">💚 M-Pesa (Safaricom)</option>
+            <option value="airtel">❤️ Airtel Money</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-tag"></i> Message Type</label>
+        <div class="type-selector">
+          <button class="type-btn active" onclick="selectType(this,'sms')">
+            <i class="fas fa-sms"></i> SMS
+          </button>
+          <button class="type-btn" onclick="selectType(this,'whatsapp')">
+            <i class="fab fa-whatsapp"></i> WhatsApp
+          </button>
+          <button class="type-btn" onclick="selectType(this,'call')">
+            <i class="fas fa-phone-alt"></i> Call Script
+          </button>
+          <button class="type-btn" onclick="selectType(this,'email')">
+            <i class="fas fa-envelope"></i> Email
+          </button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button onclick="analyze()" class="btn-primary">
+          <i class="fas fa-search"></i> Analyze Now
+        </button>
+        <button onclick="clearAll()" class="btn-secondary">
+          <i class="fas fa-trash"></i> Clear
+        </button>
+        <button onclick="copyReport()" class="btn-secondary">
+          <i class="fas fa-copy"></i> Copy Report
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULT CARD -->
+    <div class="card result-card" id="resultCard" style="display:none;">
+      <div class="card-header">
+        <i class="fas fa-chart-bar"></i>
+        <h2>Analysis Result</h2>
+        <span id="analysisTime" class="time-stamp"></span>
+      </div>
+
+      <!-- Risk Meter -->
+      <div class="risk-meter-container">
+        <div class="risk-gauge">
+          <div class="gauge-labels">
+            <span>SAFE</span>
+            <span>LOW</span>
+            <span>MEDIUM</span>
+            <span>HIGH</span>
+            <span>CRITICAL</span>
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill" id="meterFill"></div>
+            <div class="meter-marker" id="meterMarker"></div>
+          </div>
+        </div>
+        <div class="risk-score-display">
+          <div id="riskScoreCircle" class="score-circle">
+            <span id="riskPercent">0</span>
+            <small>/ 100</small>
+          </div>
+          <div id="riskBadge" class="badge"></div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div id="summaryBox" class="summary-box">
+        <p id="result"></p>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="breakdown-section">
+        <h3><i class="fas fa-list-ul"></i> Category Breakdown</h3>
+        <div id="breakdownGrid" class="breakdown-grid"></div>
+      </div>
+
+      <!-- Red Flags -->
+      <div class="flags-section" id="flagsContainer">
+        <h3><i class="fas fa-flag"></i> Red Flags Detected</h3>
+        <ul id="flagsList"></ul>
+      </div>
+
+      <!-- Matched Keywords -->
+      <div class="keywords-section">
+        <h3><i class="fas fa-highlighter"></i> Highlighted Message</h3>
+        <div id="highlightedText" class="highlighted-message"></div>
+      </div>
+
+      <!-- Safety Tips -->
+      <div class="tips-section">
+        <h3><i class="fas fa-lightbulb"></i> Safety Tips</h3>
+        <ul id="tipsList"></ul>
+      </div>
+
+      <!-- What To Do -->
+      <div class="action-section">
+        <h3><i class="fas fa-tasks"></i> What To Do Now</h3>
+        <ul id="actionList"></ul>
+      </div>
+
+      <!-- Report Info -->
+      <div class="report-section">
+        <h3><i class="fas fa-bullhorn"></i> Report This Scam</h3>
+        <div id="reportInfo" class="report-grid"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY CARD -->
+    <div class="card">
+      <div class="card-header">
+        <i class="fas fa-history"></i>
+        <h2>Scan History</h2>
+        <button onclick="clearHistory()" class="btn-sm">
+          <i class="fas fa-trash"></i> Clear
+        </button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>No scans yet. Paste a message above to get started!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="card how-it-works">
+      <div class="card-header">
+        <i class="fas fa-info-circle"></i>
+        <h2>How ShieldNet Works</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-icon">📋</div>
+          <h4>1. Paste Message</h4>
+          <p>Copy any suspicious SMS, WhatsApp or call script</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">🤖</div>
+          <h4>2. AI Analysis</h4>
+          <p>Our engine scans for 10+ scam patterns</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">📊</div>
+          <h4>3. Risk Score</h4>
+          <p>Get an instant risk score from 0–100</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">🛡️</div>
+          <h4>4. Stay Safe</h4>
+          <p>Follow our tips and report if needed</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <p>🔐 <strong>ShieldNet Lite</strong> — Protecting Kenyans from Mobile Money Scams</p>
+      <p>Emergency: <strong>DCI Kenya: 0800 722 203</strong> | 
+         <strong>Safaricom: 0722 000 100</strong> | 
+         <strong>Airtel: 0733 000 100</strong>
+      </p>
+      <p style="margin-top:8px; color:#475569;">
+        &copy; 2025 ShieldNet Lite. Built for Kenya 🇰🇪
+      </p>
+    </div>
+  </footer>
+
+  <script src="scam.js"></script>
+</body>
+</html>
